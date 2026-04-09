@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NASQ | نسق</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Poppins:wght@400;600&display=swap');
+        :root { --primary: #0A192F; --accent: #00D293; --danger: #ff4d4d; --bg: #F8F9FB; --support: #25D366; }
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--primary); color: #1E272E; font-family: 'Cairo', sans-serif; transition: 0.3s; }
+        body.en { font-family: 'Poppins', sans-serif; direction: ltr; }
+        .app-shell { max-width: 430px; margin: 0 auto; background: var(--bg); min-height: 100vh; position: relative; }
+        
+        .header { background: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 100; }
+        .logo-image { height: 40px; }
+        .lang-switch { background: #eee; border-radius: 10px; padding: 4px; display: flex; }
+        .lang-btn { border: none; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: bold; background: transparent; }
+        .lang-btn.active { background: var(--primary); color: white; }
+
+        .screen { display: none; padding: 20px; padding-bottom: 100px; animation: fadeIn 0.3s; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        h3 { color: var(--primary); margin-bottom: 15px; font-size: 16px; border-right: 4px solid var(--accent); padding-right: 10px; }
+        
+        label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 13px; }
+        input, select { width: 100%; padding: 12px; border: 1.5px solid #eee; border-radius: 12px; font-size: 14px; outline: none; margin-bottom: 15px; font-family: inherit; }
+        
+        .btn { width: 100%; padding: 15px; border-radius: 15px; border: none; font-weight: 700; font-size: 15px; cursor: pointer; transition: 0.2s; text-align: center; display: block; text-decoration: none; margin-bottom: 10px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-support { background: var(--support); color: white; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; border: none; }
+        .btn-danger { background: var(--danger); color: white; padding: 6px 12px; font-size: 11px; border-radius: 8px; cursor: pointer; border:none; }
+        
+        .nav-bar { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); width: 90%; background: white; height: 65px; border-radius: 20px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 8px 25px rgba(0,0,0,0.1); z-index: 100; }
+        .nav-item { text-align: center; color: #BBB; cursor: pointer; font-size: 10px; flex: 1; }
+        .nav-item.active { color: var(--accent); font-weight: 700; }
+
+        .balance-badge { background: #e0f9f1; color: var(--accent); padding: 12px; border-radius: 15px; text-align: center; font-weight: bold; margin-bottom: 15px; border: 1px solid var(--accent); }
+        .item-row { background: white; padding: 15px; border-radius: 15px; margin-bottom: 10px; border: 1px solid #eee; }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <div class="header">
+        <img src="https://i.ibb.co/3WqM0Cj/file-image-0.png" class="logo-image">
+        <div class="lang-switch">
+            <button class="lang-btn active" id="btn-ar" onclick="setLang('ar')">العربية</button>
+            <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+    </div>
+
+    <div id="client-screen" class="screen active">
+        <div id="login-area">
+            <h3 data-ar="دخول المشتركين" data-en="Subscriber Login">دخول المشتركين</h3>
+            <div class="card">
+                <input type="text" id="login-code" placeholder="مثال: 101" style="text-align:center; font-weight:bold;">
+                <button class="btn btn-primary" onclick="doLogin()" data-ar="دخول" data-en="Login">دخول</button>
+            </div>
+        </div>
+
+        <div id="order-area" style="display:none;">
+            <div id="balance-info" class="balance-badge"></div>
+            
+            <div class="card">
+                <label data-ar="نوع الخدمة" data-en="Service Type">نوع الخدمة</label>
+                <select id="srv-type">
+                    </select>
+                
+                <label data-ar="عدد القطع للتسليم" data-en="Pieces count">عدد القطع للتسليم</label>
+                <input type="number" id="srv-count" value="1" min="1">
+
+                <button class="btn btn-accent" onclick="sendOrder()" data-ar="إرسال الطلب 🚚" data-en="Send Order 🚚">إرسال الطلب 🚚</button>
+                
+                <button class="btn btn-support" onclick="contactSupport()">
+                    <span>💬</span>
+                    <span data-ar="الدعم الفني" data-en="Support">الدعم الفني</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-screen" class="screen">
+        <div id="admin-login">
+            <h3 data-ar="دخول الإدارة" data-en="Admin Login">دخول الإدارة</h3>
+            <div class="card">
+                <input type="password" id="admin-pass-input" placeholder="****">
+                <button class="btn btn-primary" onclick="adminAuth()">دخول</button>
+            </div>
+        </div>
+
+        <div id="admin-panel" style="display:none;">
+            <h3 data-ar="إضافة/تعديل مشترك" data-en="Manage Member">إضافة/تعديل مشترك</h3>
+            <div class="card">
+                <input type="text" id="adm-name" placeholder="اسم العميل">
+                <input type="text" id="adm-code" placeholder="الكود">
+                <label data-ar="الرصيد الكلي" data-en="Total Balance">الرصيد الكلي</label>
+                <input type="number" id="adm-balance" value="0">
+                <input type="date" id="adm-expiry">
+                <button class="btn btn-accent" id="save-btn" onclick="saveClient()">حفظ</button>
+            </div>
+
+            <h3 data-ar="سجل الطلبات" data-en="Orders History">سجل الطلبات</h3>
+            <div id="orders-log" style="max-height: 200px; overflow-y: auto; margin-bottom: 15px;"></div>
+
+            <h3 data-ar="المشتركين" data-en="Subscribers">المشتركين</h3>
+            <div id="clients-list"></div>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <div class="nav-item active" id="nav-c" onclick="switchTab('client')">📝<br><span data-ar="طلب" data-en="Order">طلب</span></div>
+        <div class="nav-item" id="nav-a" onclick="switchTab('admin')">⚙️<br><span data-ar="إدارة" data-en="Admin">إدارة</span></div>
+    </div>
+</div>
+
+<script>
+    const MAIN_PHONE = "96897744772"; // الرقم الجديد المعتمد
+    let db = JSON.parse(localStorage.getItem('nsq_db')) || [];
+    let orders = JSON.parse(localStorage.getItem('nsq_orders')) || [];
+    let packages = ["باقة 12 قطعة", "باقة 24 قطعة", "باقة 30 قطعة"];
+    let curLang = 'ar';
+    let curUser = null;
+    let editIdx = -1;
+
+    function setLang(l) {
+        curLang = l;
+        document.body.className = l === 'en' ? 'en' : '';
+        document.querySelectorAll('[data-ar]').forEach(el => el.innerHTML = l === 'ar' ? el.getAttribute('data-ar') : el.getAttribute('data-en'));
+        updateServiceOptions();
+    }
+
+    function updateServiceOptions() {
+        const s = document.getElementById('srv-type');
+        const base = [{ar:"غسيل وكوي", en:"Wash & Iron"}, {ar:"غسيل فقط", en:"Wash Only"}];
+        s.innerHTML = base.map(o => `<option value="${o.ar}">${curLang==='ar'?o.ar:o.en}</option>`).join('') +
+                      packages.map(p => `<option value="${p}">${p}</option>`).join('');
+    }
+
+    function doLogin() {
+        const code = document.getElementById('login-code').value.trim().toUpperCase();
+        let final = code.startsWith('NASQ') ? code : 'NASQ'+code;
+        const user = db.find(u => u.pass === final);
+        
+        if(!user) return alert("الكود غير صحيح");
+        
+        curUser = user;
+        document.getElementById('login-area').style.display='none';
+        document.getElementById('order-area').style.display='block';
+        
+        refreshUI();
+        updateServiceOptions();
+    }
+
+    function refreshUI() {
+        document.getElementById('balance-info').innerText = curLang === 'ar' ? `رصيدك المتبقي: ${curUser.balance} قطعة` : `Your balance: ${curUser.balance} pieces`;
+    }
+
+    function contactSupport() {
+        const msg = `مرحباً دعم نسق، أنا المشترك: ${curUser.name} (${curUser.pass})، أحتاج لمساعدة فنية.`;
+        window.open(`https://wa.me/${MAIN_PHONE}?text=${encodeURIComponent(msg)}`);
+    }
+
+    function sendOrder() {
+        const count = parseInt(document.getElementById('srv-count').value);
+        const srv = document.getElementById('srv-type').value;
+
+        if(packages.includes(srv)) {
+            if(count > curUser.balance) return alert("رصيدك لا يكفي!");
+            curUser.balance -= count;
+            const idx = db.findIndex(u => u.pass === curUser.pass);
+            db[idx].balance = curUser.balance;
+            localStorage.setItem('nsq_db', JSON.stringify(db));
+            refreshUI();
+        }
+
+        // حفظ الطلب في السجل
+        orders.unshift({ name: curUser.name, code: curUser.pass, srv, count, time: new Date().toLocaleString() });
+        localStorage.setItem('nsq_orders', JSON.stringify(orders));
+
+        const msg = `📦 *طلب جديد NASQ*\n🆔 الكود: ${curUser.pass}\n👤 الاسم: ${curUser.name}\n🧺 الخدمة: ${srv}\n🔢 العدد: ${count}\n📉 المتبقي: ${curUser.balance}`;
+        window.open(`https://wa.me/${MAIN_PHONE}?text=${encodeURIComponent(msg)}`);
+    }
+
+    function adminAuth() {
+        const pass = localStorage.getItem('nsq_admin_p') || "1234";
+        if(document.getElementById('admin-pass-input').value === pass) {
+            document.getElementById('admin-login').style.display='none';
+            document.getElementById('admin-panel').style.display='block';
+            renderAdmin();
+        }
+    }
+
+    function saveClient() {
+        const name = document.getElementById('adm-name').value;
+        const code = 'NASQ' + document.getElementById('adm-code').value.toUpperCase().replace('NASQ','');
+        const balance = parseInt(document.getElementById('adm-balance').value);
+        const expiry = document.getElementById('adm-expiry').value;
+
+        if(editIdx > -1) db[editIdx] = { name, pass: code, balance, expiry };
+        else db.push({ name, pass: code, balance, expiry });
+        
+        localStorage.setItem('nsq_db', JSON.stringify(db));
+        renderAdmin();
+        editIdx = -1;
+    }
+
+    function renderAdmin() {
+        document.getElementById('clients-list').innerHTML = db.map((u, i) => `
+            <div class="item-row">
+                <b>${u.name} (${u.pass})</b><br>
+                الرصيد: ${u.balance} | الانتهاء: ${u.expiry}<br>
+                <button class="btn-danger" style="background:#3498db" onclick="editUser(${i})">تعديل</button>
+                <button class="btn-danger" onclick="delUser(${i})">حذف</button>
+            </div>`).join('');
+
+        document.getElementById('orders-log').innerHTML = orders.map(o => `
+            <div style="font-size:11px; border-bottom:1px solid #ddd; padding:5px;">
+                ${o.time} - ${o.name} (${o.srv} - ${o.count} قطع)
+            </div>`).join('') || "لا يوجد طلبات";
+    }
+
+    function editUser(i) {
+        const u = db[i];
+        document.getElementById('adm-name').value = u.name;
+        document.getElementById('adm-code').value = u.pass.replace('NASQ','');
+        document.getElementById('adm-balance').value = u.balance;
+        document.getElementById('adm-expiry').value = u.expiry;
+        editIdx = i;
+        window.scrollTo(0,0);
+    }
+
+    function delUser(i) { db.splice(i,1); localStorage.setItem('nsq_db', JSON.stringify(db)); renderAdmin(); }
+
+    function switchTab(t) {
+        document.getElementById('client-screen').classList.toggle('active', t === 'client');
+        document.getElementById('admin-screen').classList.toggle('active', t === 'admin');
+    }
+
+    updateServiceOptions();
+</script>
+</body>
+</html>
